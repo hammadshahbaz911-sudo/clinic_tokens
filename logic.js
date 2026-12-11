@@ -15,6 +15,15 @@ function createClinic(options) {
     if (tokens[i].token >= nextToken) nextToken = tokens[i].token + 1;
   }
 
+  // Daily count (R3): waiting + called count, cancelled does not.
+  function dailyCount() {
+    let n = 0;
+    for (let i = 0; i < tokens.length; i++) {
+      if (tokens[i].status === "waiting" || tokens[i].status === "called") n++;
+    }
+    return n;
+  }
+
   // R1: a booking needs a name and a phone number. Tokens start at 1, up by 1.
   function book(person) {
     const p = person || {};
@@ -23,13 +32,33 @@ function createClinic(options) {
     if (!name || !phone) {
       return { ok: false, error: "Name and phone are required" };
     }
+    // R2: one phone number cannot have two waiting tokens.
+    for (let i = 0; i < tokens.length; i++) {
+      if (tokens[i].phone === phone && tokens[i].status === "waiting") {
+        return { ok: false, error: "This phone number already has a waiting token" };
+      }
+    }
+    // R3: the daily limit counts waiting + called, cancelled tokens do not count.
+    if (dailyCount() >= limit) {
+      return { ok: false, error: "Daily limit of " + limit + " patients reached" };
+    }
     const token = nextToken;
     nextToken = nextToken + 1;
     tokens.push({ token: token, name: name, phone: phone, status: "waiting" });
     return { ok: true, token: token };
   }
 
+  // Read-only view of the tokens, sorted by token number.
+  function getTokens() {
+    return tokens
+      .map(function (t) {
+        return { token: t.token, name: t.name, phone: t.phone, status: t.status };
+      })
+      .sort(function (a, b) { return a.token - b.token; });
+  }
+
   return {
-    book: book
+    book: book,
+    getTokens: getTokens
   };
 }
