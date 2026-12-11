@@ -48,6 +48,24 @@ function createClinic(options) {
     return { ok: true, token: token };
   }
 
+  // R4: only a waiting token can be cancelled. The counter never goes down,
+  // so a cancelled number is never used again.
+  function cancel(tokenNumber) {
+    const n = Number(tokenNumber);
+    let found = null;
+    for (let i = 0; i < tokens.length; i++) {
+      if (tokens[i].token === n) { found = tokens[i]; break; }
+    }
+    if (!found) {
+      return { ok: false, error: "Token " + tokenNumber + " does not exist" };
+    }
+    if (found.status !== "waiting") {
+      return { ok: false, error: "Only a waiting token can be cancelled" };
+    }
+    found.status = "cancelled";
+    return { ok: true };
+  }
+
   // Read-only view of the tokens, sorted by token number.
   function getTokens() {
     return tokens
@@ -59,6 +77,7 @@ function createClinic(options) {
 
   return {
     book: book,
+    cancel: cancel,
     getTokens: getTokens
   };
 }
