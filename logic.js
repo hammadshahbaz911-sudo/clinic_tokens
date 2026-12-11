@@ -1,0 +1,35 @@
+// logic.js: the rules only (R1-R6).
+// No page, no document, no localStorage in this file.
+
+function createClinic(options) {
+  const opts = options || {};
+  const limit = typeof opts.limit === "number" ? opts.limit : 20;
+  const tokens = Array.isArray(opts.tokens)
+    ? opts.tokens.map(function (t) {
+        return { token: t.token, name: t.name, phone: t.phone, status: t.status };
+      })
+    : [];
+  // Counter never goes down, so a cancelled number is never reused (R1, R4).
+  let nextToken = 1;
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].token >= nextToken) nextToken = tokens[i].token + 1;
+  }
+
+  // R1: a booking needs a name and a phone number. Tokens start at 1, up by 1.
+  function book(person) {
+    const p = person || {};
+    const name = typeof p.name === "string" ? p.name.trim() : "";
+    const phone = typeof p.phone === "string" ? p.phone.trim() : "";
+    if (!name || !phone) {
+      return { ok: false, error: "Name and phone are required" };
+    }
+    const token = nextToken;
+    nextToken = nextToken + 1;
+    tokens.push({ token: token, name: name, phone: phone, status: "waiting" });
+    return { ok: true, token: token };
+  }
+
+  return {
+    book: book
+  };
+}
