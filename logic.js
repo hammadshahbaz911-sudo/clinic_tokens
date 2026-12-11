@@ -40,7 +40,7 @@ function createClinic(options) {
     }
     // R3: the daily limit counts waiting + called, cancelled tokens do not count.
     if (dailyCount() >= limit) {
-      return { ok: false, error: "Daily limit of " + limit + " patients reached" };
+      return { ok: false, error: "Limit reached" };
     }
     const token = nextToken;
     nextToken = nextToken + 1;
@@ -52,6 +52,9 @@ function createClinic(options) {
   // so a cancelled number is never used again.
   function cancel(tokenNumber) {
     const n = Number(tokenNumber);
+    if (!Number.isInteger(n) || n <= 0) {
+      return { ok: false, error: "Unknown token number" };
+    }
     let found = null;
     for (let i = 0; i < tokens.length; i++) {
       if (tokens[i].token === n) { found = tokens[i]; break; }
@@ -66,6 +69,22 @@ function createClinic(options) {
     return { ok: true };
   }
 
+  // R5, R6: call the lowest waiting token, or refuse without changing anything.
+  function callNext() {
+    let next = null;
+    for (let i = 0; i < tokens.length; i++) {
+      if (tokens[i].status === "waiting" &&
+          (!next || tokens[i].token < next.token)) {
+        next = tokens[i];
+      }
+    }
+    if (!next) {
+      return { ok: false, error: "Nobody is waiting" };
+    }
+    next.status = "called";
+    return { ok: true, token: next.token };
+  }
+
   // Read-only view of the tokens, sorted by token number.
   function getTokens() {
     return tokens
@@ -78,6 +97,7 @@ function createClinic(options) {
   return {
     book: book,
     cancel: cancel,
+    callNext: callNext,
     getTokens: getTokens
   };
 }

@@ -1,8 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Clinic Tokens</title></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Clinic Tokens</title>
+  <style>
+    body { font: 16px Arial, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 14px; }
+    form, section { margin: 16px 0; }
+    input, button { font: inherit; padding: 8px; margin: 4px 2px; }
+    #message { min-height: 24px; font-weight: bold; }
+    .error { color: #b00020; }
+    .success { color: #137333; }
+    ul { padding-left: 24px; }
+  </style>
+</head>
 <body>
   <h1>Clinic Tokens</h1>
-  <p>Not built yet. Write the specs first.</p>
+
+  <form id="book-form">
+    <label for="name">Name</label>
+    <input id="name" type="text" autocomplete="name">
+    <label for="phone">Phone</label>
+    <input id="phone" type="text" autocomplete="tel">
+    <button type="submit">Book</button>
+  </form>
+
+  <section>
+    <label for="cancel-token">Token number</label>
+    <input id="cancel-token" type="text" inputmode="numeric">
+    <button id="cancel-button" type="button">Cancel</button>
+  </section>
+
+  <button id="call-next-button" type="button">Call next</button>
+  <p id="message" role="status" aria-live="polite"></p>
+
+  <h2>Tokens</h2>
+  <ul id="token-list"></ul>
+
+  <script src="logic.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>
